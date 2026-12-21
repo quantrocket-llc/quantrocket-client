@@ -29,7 +29,9 @@ import os
 import six
 import requests
 import re
+import sys
 import uuid
+from pathlib import Path
 from .exceptions import ImproperlyConfigured, CannotConnectToHouston
 from quantrocket._cli.utils.output import json_to_cli
 
@@ -73,6 +75,31 @@ def _get_force_timeout():
         return int(force_timeout)
     except:
         return None
+
+def _get_mac_address():
+    node = uuid.getnode()
+    # When detection fails, Python generates a process-local random node
+    # with the multicast bit set. Never send it as a device identifier.
+    if node and not (node & (1 << 40)):
+        return node.to_bytes(6, "big").hex(":")
+
+    # Minimal Linux images may lack both ip and ifconfig. Check sysfs
+    # in a consistent order so separate CLI invocations agree.
+    if sys.platform.startswith("linux"):
+        try:
+            paths = sorted(Path("/sys/class/net").glob("*/address"))
+        except OSError:
+            return None
+        for path in paths:
+            try:
+                address = path.read_text().strip().lower()
+            except OSError:
+                continue
+            if (re.fullmatch(r"[0-9a-f][02468ace](:[0-9a-f]{2}){5}", address)
+                    and address != "00:00:00:00:00:00"):
+                return address
+
+    return None
 
 class Houston(requests.Session):
     """
@@ -156,7 +183,9 @@ To set the environment variable on Linux, run:
 
         self._base_url = os.environ["HOUSTON_URL"]
         if self._base_url.startswith("https"):
-            self.headers["X-DEV"] = ':'.join(re.findall('..', '%012x' % uuid.getnode()))
+            mac_address = _get_mac_address()
+            if mac_address:
+                self.headers["X-DEV"] = mac_address
 
     def request(self, method, url, *args, **kwargs):
         if url.startswith('/'):
