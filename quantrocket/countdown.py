@@ -31,12 +31,9 @@ Usage Guide:
 from quantrocket.houston import houston
 from quantrocket._cli.utils.output import json_to_cli
 
-def _load_or_show_crontab(filename=None, *args, **kwargs):
-    if filename:
-        return json_to_cli(load_crontab, filename, *args, **kwargs)
-    else:
-        exit_code = 0
-        return get_crontab(*args, **kwargs), exit_code
+def _cli_get_crontab(*args, **kwargs):
+    exit_code = 0
+    return get_crontab(*args, **kwargs), exit_code
 
 __all__ = [
     "get_timezone",
@@ -63,32 +60,6 @@ def get_crontab(
     response = houston.get("/{0}/crontab".format(service))
     houston.raise_for_status_with_json(response)
     return response.text
-
-def load_crontab(
-    filename: str,
-    service: str = None
-    ) -> dict[str, str]:
-    """
-    Upload a new crontab.
-
-    Parameters
-    ----------
-    filename : str, required
-        the crontab file to upload to the countdown service
-
-    service : str, optional
-        the name of the countdown service (default 'countdown')
-
-    Returns
-    -------
-    dict
-        status message
-    """
-    service = service or "countdown"
-    with open(filename) as file:
-        response = houston.put("/{0}/crontab".format(service), data=file.read())
-    houston.raise_for_status_with_json(response)
-    return response.json()
 
 def get_timezone(
     service: str = None

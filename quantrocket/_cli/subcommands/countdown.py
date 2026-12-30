@@ -21,7 +21,12 @@ def add_subparser(subparsers):
     _subparsers.required = True
 
     examples = """
-Upload a new crontab, or return the current crontab.
+Return the current crontab.
+
+To create or edit the crontab, edit the file
+/codeload/quantrocket.countdown.crontab.sh (or, for a service with a
+different name, /codeload/quantrocket.<service-name>.crontab.sh). The
+countdown service automatically detects changes and loads the file.
 
 Notes
 -----
@@ -32,12 +37,11 @@ Usage Guide:
 Examples
 --------
 
-Upload a new crontab to a service called countdown-australia (replaces
-current crontab):
+Show current crontab:
 
 .. code-block:: bash
 
-    quantrocket countdown crontab mycron.crontab -s countdown-australia
+    quantrocket countdown crontab
 
 Show current crontab for a service called countdown-australia:
 
@@ -47,19 +51,14 @@ Show current crontab for a service called countdown-australia:
     """
     parser = _subparsers.add_parser(
         "crontab",
-        help="upload a new crontab, or return the current crontab",
+        help="return the current crontab",
         epilog=examples,
         formatter_class=HelpFormatter)
-    parser.add_argument(
-        "filename",
-        nargs="?",
-        metavar="FILENAME",
-        help="the crontab file to upload (if omitted, return the current crontab)")
     parser.add_argument(
         "-s", "--service",
         metavar="SERVICE_NAME",
         help="the name of the countdown service (default 'countdown')")
-    parser.set_defaults(func="quantrocket.countdown._load_or_show_crontab")
+    parser.set_defaults(func="quantrocket.countdown._cli_get_crontab")
 
     examples = """
 Set or show the countdown service timezone.
