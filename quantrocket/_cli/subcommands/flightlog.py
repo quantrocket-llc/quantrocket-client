@@ -83,6 +83,12 @@ Download application logs:
 
     quantrocket flightlog get app.log
 
+Print log messages containing "ERROR" to the terminal:
+
+.. code-block:: bash
+
+    quantrocket flightlog get - --match ERROR
+
 Download detailed logs:
 
 .. code-block:: bash
@@ -103,7 +109,7 @@ Download detailed logs for the history service:
     parser.add_argument(
         "outfile",
         metavar="OUTFILE",
-        help="filename to write the logfile to").completer = completers.outfile_completer(
+        help="filename to write the logfile to (use - to write to stdout)").completer = completers.outfile_completer(
             ["txt"], outfile_prefix="logs")
     parser.add_argument(
         "-d", "--detail",

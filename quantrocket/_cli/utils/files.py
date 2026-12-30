@@ -17,8 +17,12 @@ import sys
 
 def write_response_to_filepath_or_buffer(filepath_or_buffer, response):
     """
-    Writes the response content to the filepath or buffer.
+    Writes the response content to the filepath or buffer. A filepath of "-"
+    means stdout.
     """
+    if filepath_or_buffer == "-":
+        filepath_or_buffer = sys.stdout
+
     if hasattr(filepath_or_buffer, "write"):
         if six.PY3 and filepath_or_buffer is sys.stdout:
             # Write bytes to stdout (https://stackoverflow.com/a/23932488)
