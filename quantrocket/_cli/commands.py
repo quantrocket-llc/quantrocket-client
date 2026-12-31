@@ -107,7 +107,29 @@ def main():
     func_name = args.pop("func")
     func = import_func(func_name)
     try:
+        exit_code = run_command(func, args)
+        # flush now so that a closed pipe is detected here, not at shutdown
+        sys.stdout.flush()
+        return exit_code
+    except BrokenPipeError:
+        # The reader closed the pipe early, for example `... | head`. Exit
+        # quietly with the conventional status for SIGPIPE (128 + 13). Python
+        # flushes stdout again at shutdown, so redirect it to devnull to avoid
+        # another error. See https://docs.python.org/3/library/signal.html#note-on-sigpipe
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 141
+
+def run_command(func, args):
+    """
+    Runs the command, prints the result, and returns the exit code. Logs
+    errors to flightlog if not a tty.
+    """
+    try:
         result, exit_code = func(**args)
+    except BrokenPipeError:
+        # handled in main
+        raise
     except:
         if not sys.stdin.isatty():
             import traceback
