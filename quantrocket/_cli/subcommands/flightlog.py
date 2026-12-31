@@ -107,12 +107,6 @@ Download detailed logs for the history service:
 
     quantrocket flightlog get --detail --match history sys.log
 
-Find the most recent tracebacks from any service:
-
-.. code-block:: bash
-
-    quantrocket flightlog get - --detail --match Traceback --tail 20
-
 Download detailed logs for a particular hour:
 
 .. code-block:: bash
