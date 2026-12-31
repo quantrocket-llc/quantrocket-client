@@ -285,7 +285,8 @@ def _cli_stream_logs(*args, **kwargs):
 def download_logfile(
     outfile: FilepathOrBuffer,
     detail: bool = False,
-    match: str = None
+    match: str = None,
+    tail: int = None
     ) -> None:
     """
     Download the logfile.
@@ -302,6 +303,10 @@ def download_logfile(
     match : str, optional
         filter the logfile to lines containing this string
 
+    tail : int, optional
+        only return the last N lines. If `match` is also provided, return
+        the last N matching lines (default is to return all lines)
+
     Returns
     -------
     None
@@ -311,6 +316,12 @@ def download_logfile(
     Usage Guide:
 
     * Logging: https://qrok.it/dl/qr/logging
+
+    Examples
+    --------
+    Download the last 200 lines of the detailed logs:
+
+    >>> download_logfile("system.log", detail=True, tail=200)
     """
     if detail:
         logtype = "system"
@@ -320,6 +331,8 @@ def download_logfile(
     params = {}
     if match:
         params["match"] = match
+    if tail is not None:
+        params["tail"] = tail
 
     response = houston.get("/flightlog/logfile/{0}".format(logtype), params=params, stream=True)
     houston.raise_for_status_with_json(response)

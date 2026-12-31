@@ -95,11 +95,29 @@ Download detailed logs:
 
     quantrocket flightlog get --detail sys.log
 
+Print the last 200 lines of the detailed logs to the terminal:
+
+.. code-block:: bash
+
+    quantrocket flightlog get - --detail --tail 200
+
 Download detailed logs for the history service:
 
 .. code-block:: bash
 
-    quantrocket flightlog get --detail --match quantrocket_history sys.log
+    quantrocket flightlog get --detail --match history sys.log
+
+Find the most recent tracebacks from any service:
+
+.. code-block:: bash
+
+    quantrocket flightlog get - --detail --match Traceback --tail 20
+
+Download detailed logs for a particular hour:
+
+.. code-block:: bash
+
+    quantrocket flightlog get --detail --match '2026-12-30 14:' sys.log
     """
     parser = _subparsers.add_parser(
         "get",
@@ -121,6 +139,13 @@ Download detailed logs for the history service:
         metavar="PATTERN",
         help="filter the logfile to lines containing this string"
         ).completer = completers.example_completer("string_to_search_for")
+    parser.add_argument(
+        "--tail",
+        type=int,
+        metavar="NUM_LINES",
+        help="only return the last N lines. If --match is also provided, return "
+        "the last N matching lines (default is to return all lines)"
+        ).completer = completers.example_completer("100")
     parser.set_defaults(func="quantrocket.flightlog._cli_download_logfile")
 
     examples = r"""
